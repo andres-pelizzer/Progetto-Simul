@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Academy.Api/Academy.Api.csproj" />
+  <Project Path="Academy.Client/Academy.Client.csproj" />
+  <Project Path="Academy.Shared/Academy.Shared.csproj" />
+</Solution>

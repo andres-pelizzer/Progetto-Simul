@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "dgSpecHash": "wtzNnwKraw4=",
+  "success": false,
+  "projectFilePath": "C:\\Users\\salat\\OneDrive\\Desktop\\Simulazione Esame\\Academy.Api\\Academy.Api.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\salat\\.nuget\\packages\\bcrypt.net-next\\4.2.0\\bcrypt.net-next.4.2.0.nupkg.sha512",
+    "C:\\Users\\salat\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.11\\microsoft.aspnetcore.openapi.10.0.11.nupkg.sha512",
+    "C:\\Users\\salat\\.nuget\\packages\\microsoft.extensions.apidescription.server\\10.0.0\\microsoft.extensions.apidescription.server.10.0.0.nupkg.sha512",
+    "C:\\Users\\salat\\.nuget\\packages\\swashbuckle.aspnetcore\\11.0.1\\swashbuckle.aspnetcore.11.0.1.nupkg.sha512",
+    "C:\\Users\\salat\\.nuget\\packages\\swashbuckle.aspnetcore.swagger\\11.0.1\\swashbuckle.aspnetcore.swagger.11.0.1.nupkg.sha512",
+    "C:\\Users\\salat\\.nuget\\packages\\swashbuckle.aspnetcore.swaggergen\\11.0.1\\swashbuckle.aspnetcore.swaggergen.11.0.1.nupkg.sha512",
+    "C:\\Users\\salat\\.nuget\\packages\\swashbuckle.aspnetcore.swaggerui\\11.0.1\\swashbuckle.aspnetcore.swaggerui.11.0.1.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1107",
+      "level": "Error",
+      "message": "Version conflict detected for Microsoft.OpenApi. Install/reference Microsoft.OpenApi 3.11.0 directly to project Academy.Api to resolve this issue. \r\n Academy.Api -> Swashbuckle.AspNetCore 11.0.1 -> Swashbuckle.AspNetCore.Swagger 11.0.1 -> Microsoft.OpenApi (>= 3.11.0) \r\n Academy.Api -> Microsoft.AspNetCore.OpenApi 10.0.11 -> Microsoft.OpenApi (>= 2.7.5 && < 3.0.0).",
+      "projectPath": "C:\\Users\\salat\\OneDrive\\Desktop\\Simulazione Esame\\Academy.Api\\Academy.Api.csproj",
+      "filePath": "C:\\Users\\salat\\OneDrive\\Desktop\\Simulazione Esame\\Academy.Api\\Academy.Api.csproj",
+      "libraryId": "Microsoft.OpenApi",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
+}

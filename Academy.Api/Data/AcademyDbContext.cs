@@ -1,4 +1,5 @@
 using Academy.Shared;
+using Academy.Api.Models;
 using Microsoft.EntityFrameworkCore;
 public class AcademyDbContext(DbContextOptions<AcademyDbContext> options) : DbContext(options)
 {

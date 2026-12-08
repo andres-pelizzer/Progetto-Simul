@@ -1,30 +1,33 @@
 using Academy.Api.Data;
 using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<AcademyDbContext>(o =>
     o.UseSqlite("Data Source=academy.db"));
+
+// il client Blazor gira su un'altra porta: senza CORS le chiamate falliscono
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
+    .WithOrigins("http://localhost:5289", "https://localhost:7206")
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
 var app = builder.Build();
+
+// seed all'avvio
+using (var scope = app.Services.CreateScope())
+    DbSeeder.Seed(scope.ServiceProvider.GetRequiredService<AcademyDbContext>());
+
 app.UseSwagger();
 app.UseSwaggerUI();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-
-}
-
 app.UseHttpsRedirection();
-
+app.UseCors();
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();

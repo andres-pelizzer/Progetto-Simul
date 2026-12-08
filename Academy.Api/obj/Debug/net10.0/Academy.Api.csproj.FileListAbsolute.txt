@@ -1,0 +1,8 @@
+C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Api\obj\Debug\net10.0\Academy.Api.csproj.AssemblyReference.cache
+C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Api\obj\Debug\net10.0\rpswa.dswa.cache.json
+C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Api\obj\Debug\net10.0\Academy.Api.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Api\obj\Debug\net10.0\Academy.Api.AssemblyInfoInputs.cache
+C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Api\obj\Debug\net10.0\Academy.Api.AssemblyInfo.cs
+C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Api\obj\Debug\net10.0\Academy.Api.csproj.CoreCompileInputs.cache
+C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Api\obj\Debug\net10.0\Academy.Api.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Api\obj\Debug\net10.0\Academy.Api.MvcApplicationPartsAssemblyInfo.cache

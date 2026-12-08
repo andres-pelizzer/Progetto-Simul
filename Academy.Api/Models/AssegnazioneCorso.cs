@@ -1,4 +1,7 @@
 using Academy.Shared;
+
+namespace Academy.Api.Models;
+
 public class AssegnazioneCorso
 {
   public int Id { get; set; }

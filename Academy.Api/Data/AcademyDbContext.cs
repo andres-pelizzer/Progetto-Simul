@@ -1,6 +1,8 @@
 using Academy.Shared;
 using Academy.Api.Models;
 using Microsoft.EntityFrameworkCore;
+namespace Academy.Api.Data;
+
 public class AcademyDbContext(DbContextOptions<AcademyDbContext> options) : DbContext(options)
 {
   public DbSet<Utente> Utenti => Set<Utente>();

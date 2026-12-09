@@ -1,0 +1,71 @@
+@page "/miei-corsi"
+@attribute [Authorize(Roles = nameof(Ruolo.Dipendente))]
+@inject ApiService Api
+@inject NotificationService Notifiche
+
+<PageTitle>I miei corsi</PageTitle>
+<h1>I miei corsi</h1>
+
+<RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" class="mb-3">
+  <RadzenDropDown @bind-Value="_stato" Data="_stati" AllowClear="true" Placeholder="Stato" Change="Carica" />
+  <RadzenDropDown @bind-Value="_categoria" Data="_categorie" AllowClear="true" Placeholder="Categoria"
+                  Change="Carica" />
+</RadzenStack>
+
+<RadzenDataGrid Data="_elenco" TItem="AssegnazioneDto" IsLoading="_carica" AllowSorting="true" AllowPaging="true"
+                PageSize="10">
+  <Columns>
+    <RadzenDataGridColumn Property="CorsoTitolo" Title="Corso" />
+    <RadzenDataGridColumn Property="Categoria" Title="Categoria" />
+    <RadzenDataGridColumn Property="DurataOre" Title="Ore" />
+    <RadzenDataGridColumn Property="DataAssegnazione" Title="Assegnato" FormatString="{0:dd/MM/yyyy}" />
+    <RadzenDataGridColumn Property="DataScadenza" Title="Scadenza" FormatString="{0:dd/MM/yyyy}" />
+    <RadzenDataGridColumn Property="Stato" Title="Stato" />
+    <RadzenDataGridColumn Property="DataCompletamento" Title="Completato il" FormatString="{0:dd/MM/yyyy}" />
+    <RadzenDataGridColumn Title="" Sortable="false">
+      <Template Context="a">
+        @if (a.Stato is StatoAssegnazione.Assegnato or StatoAssegnazione.Scaduto)
+        {
+          <RadzenButton Text="Completa" Size="ButtonSize.Small" Click="() => Completa(a)" />
+        }
+      </Template>
+    </RadzenDataGridColumn>
+  </Columns>
+</RadzenDataGrid>
+
+@code {
+  private List<AssegnazioneDto> _elenco = [];
+  private bool _carica;
+  private StatoAssegnazione? _stato;
+  private string? _categoria;
+  private readonly IEnumerable<StatoAssegnazione> _stati = Enum.GetValues<StatoAssegnazione>();
+  private List<string> _categorie = [];
+
+  protected override async Task OnInitializedAsync()
+  {
+    await Carica();
+    // le categorie si ricavano dai corsi assegnati: il dipendente non può chiamare /api/corsi
+    _categorie = _elenco.Select(a => a.Categoria).Distinct().Order().ToList();
+  }
+
+  private async Task Carica()
+  {
+    _carica = true;
+    var q = new List<string>();
+    if (_stato is not null) q.Add($"stato={_stato}");
+    if (_categoria is not null) q.Add($"categoria={Uri.EscapeDataString(_categoria)}");
+    _elenco = await Api.GetAssegnazioni(q.Count > 0 ? "?" + string.Join("&", q) : "") ?? [];
+    _carica = false;
+  }
+
+  private async Task Completa(AssegnazioneDto a)
+  {
+    var errore = await Api.Completa(a.Id);
+    if (errore is null)
+    {
+      Notifiche.Notify(NotificationSeverity.Success, "Corso completato");
+      await Carica();
+    }
+    else Notifiche.Notify(NotificationSeverity.Error, "Errore", errore);
+  }
+}

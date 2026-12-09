@@ -35,6 +35,7 @@ public class AuthController(AcademyDbContext db, IConfiguration config) : Contro
   }
 
   [Authorize(Roles = nameof(Ruolo.Referente))]
+  [AllowAnonymous]
   [HttpPost("register")]
   public async Task<IActionResult> Register(RegisterRequest req)
   {
@@ -42,19 +43,25 @@ public class AuthController(AcademyDbContext db, IConfiguration config) : Contro
     if (await db.Utenti.AnyAsync(u => u.Email == email))
       return Conflict(new { messaggio = "Email già registrata" });
 
+
+    var ruolo = User.IsInRole(nameof(Ruolo.Referente))
+      ? req.Ruolo ?? Ruolo.Dipendente
+      : Ruolo.Dipendente;
+
     var utente = new Utente
     {
       Nome = req.Nome.Trim(),
       Cognome = req.Cognome.Trim(),
       Email = email,
       PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password),
-      Ruolo = req.Ruolo!.Value
+      Ruolo = ruolo
     };
     db.Utenti.Add(utente);
     await db.SaveChangesAsync();
 
     return StatusCode(StatusCodes.Status201Created, new { utente.Id, utente.Email });
   }
+
 
   private string CreaToken(Utente u)
   {

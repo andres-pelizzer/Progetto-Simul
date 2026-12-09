@@ -1,0 +1,71 @@
+@page "/registrati"
+@inject AcademyAuthStateProvider Auth
+@inject NavigationManager Nav
+
+<PageTitle>Registrazione</PageTitle>
+
+<div class="mx-auto mt-5" style="max-width: 420px;">
+  <h1 class="mb-4">Crea il tuo account</h1>
+
+  <EditForm Model="_model" OnValidSubmit="Registra">
+    <DataAnnotationsValidator />
+
+    <div class="row">
+      <div class="col mb-3">
+        <label class="form-label">Nome</label>
+        <InputText class="form-control" @bind-Value="_model.Nome" />
+        <ValidationMessage For="() => _model.Nome" />
+      </div>
+      <div class="col mb-3">
+        <label class="form-label">Cognome</label>
+        <InputText class="form-control" @bind-Value="_model.Cognome" />
+        <ValidationMessage For="() => _model.Cognome" />
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Email</label>
+      <InputText class="form-control" @bind-Value="_model.Email" />
+      <ValidationMessage For="() => _model.Email" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Password</label>
+      <InputText type="password" class="form-control" @bind-Value="_model.Password" />
+      <ValidationMessage For="() => _model.Password" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Conferma password</label>
+      <InputText type="password" class="form-control" @bind-Value="_conferma" />
+    </div>
+
+    @if (_errore is not null)
+    {
+      <div class="alert alert-danger">@_errore</div>
+    }
+
+    <button class="btn btn-primary w-100" disabled="@_inCorso">
+      @(_inCorso ? "Registrazione in corso..." : "Registrati")
+    </button>
+  </EditForm>
+
+  <p class="mt-3 text-center">Hai già un account? <a href="">Accedi</a></p>
+</div>
+
+@code {
+  private readonly RegisterRequest _model = new();
+  private string _conferma = "";
+  private string? _errore;
+  private bool _inCorso;
+
+  private async Task Registra()
+  {
+    if (_model.Password != _conferma)
+    {
+      _errore = "Le password non coincidono";
+      return;
+    }
+    _inCorso = true;
+    _errore = await Auth.RegisterAsync(_model);
+    _inCorso = false;
+    if (_errore is null) Nav.NavigateTo("dashboard");
+  }
+}

@@ -1,0 +1,257 @@
+@page "/assegnazioni"
+@attribute [Authorize(Roles = nameof(Ruolo.Referente))]
+@inject ApiService Api
+@inject NotificationService Notifiche
+@inject DialogService Dialog
+
+<PageTitle>Assegnazioni</PageTitle>
+<h1>Assegnazioni</h1>
+
+@* ---------- filtri + nuovo ---------- *@
+<RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" class="mb-3" AlignItems="AlignItems.Center"
+             Wrap="FlexWrap.Wrap">
+  <RadzenDropDown @bind-Value="_fDipendente" Data="_dipendenti" TextProperty="NomeCompleto" ValueProperty="Id"
+                  AllowClear="true" AllowFiltering="true" Placeholder="Dipendente" Change="Carica" />
+  <RadzenDropDown @bind-Value="_fCorso" Data="_corsi" TextProperty="Titolo" ValueProperty="Id" AllowClear="true"
+                  AllowFiltering="true" Placeholder="Corso" Change="Carica" />
+  <RadzenDropDown @bind-Value="_fCategoria" Data="_categorie" AllowClear="true" Placeholder="Categoria"
+                  Change="Carica" />
+  <RadzenDropDown @bind-Value="_fStato" Data="_stati" AllowClear="true" Placeholder="Stato" Change="Carica" />
+  <RadzenButton Text="Nuova assegnazione" Icon="add" Click="Nuova" />
+</RadzenStack>
+
+@* ---------- form creazione ---------- *@
+@if (_nuova is not null)
+{
+  <div class="card mb-4" style="max-width: 560px;">
+    <div class="card-body">
+      <h5 class="card-title">Nuova assegnazione</h5>
+      <EditForm Model="_nuova" OnValidSubmit="Crea">
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+          <label class="form-label">Dipendente</label>
+          <InputSelect class="form-select" @bind-Value="_nuova.DipendenteId">
+            <option value="0">-- scegli --</option>
+            @foreach (var d in _dipendenti)
+            {
+              <option value="@d.Id">@d.NomeCompleto</option>
+            }
+          </InputSelect>
+          <ValidationMessage For="() => _nuova.DipendenteId" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Corso (solo attivi)</label>
+          <InputSelect class="form-select" @bind-Value="_nuova.CorsoId">
+            <option value="0">-- scegli --</option>
+            @foreach (var c in _corsi.Where(c => c.Attivo))
+            {
+              <option value="@c.Id">@c.Titolo (@c.Categoria)</option>
+            }
+          </InputSelect>
+          <ValidationMessage For="() => _nuova.CorsoId" />
+        </div>
+        <div class="row">
+          <div class="col mb-3">
+            <label class="form-label">Data assegnazione</label>
+            <InputDate class="form-control" @bind-Value="_nuova.DataAssegnazione" />
+          </div>
+          <div class="col mb-3">
+            <label class="form-label">Data scadenza</label>
+            <InputDate class="form-control" @bind-Value="_nuova.DataScadenza" />
+            <ValidationMessage For="() => _nuova.DataScadenza" />
+          </div>
+        </div>
+
+        @if (_errore is not null)
+        {
+          <div class="alert alert-danger">@_errore</div>
+        }
+
+        <button class="btn btn-primary me-2" disabled="@_inCorso">@(_inCorso ? "Salvataggio..." : "Assegna")</button>
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => _nuova = null">Annulla</button>
+      </EditForm>
+    </div>
+  </div>
+}
+
+@* ---------- form modifica ---------- *@
+@if (_modifica is not null)
+{
+  <div class="card mb-4" style="max-width: 560px;">
+    <div class="card-body">
+      <h5 class="card-title">Modifica assegnazione</h5>
+      <p class="text-muted mb-3">@_inModifica?.DipendenteNome &mdash; @_inModifica?.CorsoTitolo</p>
+      <EditForm Model="_modifica" OnValidSubmit="Salva">
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+          <label class="form-label">Data scadenza</label>
+          <InputDate class="form-control" @bind-Value="_modifica.DataScadenza" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Stato</label>
+          <InputSelect class="form-select" @bind-Value="_modifica.Stato">
+            @foreach (var s in Enum.GetValues<StatoAssegnazione>())
+            {
+              <option value="@s">@s</option>
+            }
+          </InputSelect>
+          <ValidationMessage For="() => _modifica.Stato" />
+        </div>
+        @if (_modifica.Stato == StatoAssegnazione.Completato)
+        {
+          <div class="mb-3">
+            <label class="form-label">Data completamento (vuota = oggi)</label>
+            <InputDate class="form-control" @bind-Value="_modifica.DataCompletamento" />
+          </div>
+        }
+
+        @if (_errore is not null)
+        {
+          <div class="alert alert-danger">@_errore</div>
+        }
+
+        <button class="btn btn-primary me-2" disabled="@_inCorso">@(_inCorso ? "Salvataggio..." : "Salva")</button>
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => _modifica = null">Annulla</button>
+      </EditForm>
+    </div>
+  </div>
+}
+
+@* ---------- griglia ---------- *@
+<RadzenDataGrid Data="_elenco" TItem="AssegnazioneDto" IsLoading="_carica" AllowSorting="true" AllowPaging="true"
+                PageSize="10">
+  <Columns>
+    <RadzenDataGridColumn Property="DipendenteNome" Title="Dipendente" />
+    <RadzenDataGridColumn Property="CorsoTitolo" Title="Corso" />
+    <RadzenDataGridColumn Property="Categoria" Title="Categoria" />
+    <RadzenDataGridColumn Property="DataAssegnazione" Title="Assegnato" FormatString="{0:dd/MM/yyyy}" />
+    <RadzenDataGridColumn Property="DataScadenza" Title="Scadenza" FormatString="{0:dd/MM/yyyy}" />
+    <RadzenDataGridColumn Property="Stato" Title="Stato" />
+    <RadzenDataGridColumn Property="DataCompletamento" Title="Completato il" FormatString="{0:dd/MM/yyyy}" />
+    <RadzenDataGridColumn Title="" Sortable="false" Width="200px">
+      <Template Context="a">
+        <RadzenButton Text="Modifica" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light"
+                      Click="() => Modifica(a)" />
+        @if (a.Stato is StatoAssegnazione.Assegnato or StatoAssegnazione.Scaduto)
+        {
+          <RadzenButton Text="Annulla" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Danger"
+                        Click="() => Annulla(a)" />
+        }
+      </Template>
+    </RadzenDataGridColumn>
+  </Columns>
+</RadzenDataGrid>
+
+@code {
+  private List<AssegnazioneDto> _elenco = [];
+  private List<DipendenteDto> _dipendenti = [];
+  private List<CorsoDto> _corsi = [];
+  private List<string> _categorie = [];
+  private readonly IEnumerable<StatoAssegnazione> _stati = Enum.GetValues<StatoAssegnazione>();
+
+  private int? _fDipendente, _fCorso;
+  private string? _fCategoria;
+  private StatoAssegnazione? _fStato;
+  private bool _carica, _inCorso;
+  private string? _errore;
+
+  private AssegnazioneCreateRequest? _nuova;
+  private AssegnazioneUpdateRequest? _modifica;
+  private AssegnazioneDto? _inModifica;
+
+  protected override async Task OnInitializedAsync()
+  {
+    try
+    {
+      _dipendenti = await Api.GetDipendenti() ?? [];
+      _corsi = await Api.GetCorsi() ?? [];
+      _categorie = _corsi.Select(c => c.Categoria).Distinct().Order().ToList();
+    }
+    catch (HttpRequestException)
+    {
+      Notifiche.Notify(NotificationSeverity.Error, "Errore", "Impossibile caricare dipendenti e corsi");
+    }
+    await Carica();
+  }
+
+  private async Task Carica()
+  {
+    _carica = true;
+    try
+    {
+      var q = ApiService.Query(("stato", _fStato), ("categoria", _fCategoria),
+                               ("corsoId", _fCorso), ("dipendenteId", _fDipendente));
+      _elenco = await Api.GetAssegnazioni(q) ?? [];
+    }
+    catch (HttpRequestException)
+    {
+      Notifiche.Notify(NotificationSeverity.Error, "Errore", "Impossibile caricare le assegnazioni");
+    }
+    finally { _carica = false; }
+  }
+
+  // ---------- creazione ----------
+  private void Nuova()
+  {
+    _modifica = null;
+    _errore = null;
+    _nuova = new AssegnazioneCreateRequest { DataScadenza = DateOnly.FromDateTime(DateTime.Today.AddDays(30)) };
+  }
+
+  private async Task Crea()
+  {
+    _inCorso = true;
+    _errore = await Api.CreaAssegnazione(_nuova!);
+    _inCorso = false;
+    if (_errore is null)
+    {
+      Notifiche.Notify(NotificationSeverity.Success, "Assegnazione creata");
+      _nuova = null;
+      await Carica();
+    }
+  }
+
+  // ---------- modifica ----------
+  private void Modifica(AssegnazioneDto a)
+  {
+    _nuova = null;
+    _errore = null;
+    _inModifica = a;
+    _modifica = new AssegnazioneUpdateRequest
+    {
+      DataScadenza = a.DataScadenza,
+      Stato = a.Stato,
+      DataCompletamento = a.DataCompletamento
+    };
+  }
+
+  private async Task Salva()
+  {
+    _inCorso = true;
+    _errore = await Api.ModificaAssegnazione(_inModifica!.Id, _modifica!);
+    _inCorso = false;
+    if (_errore is null)
+    {
+      Notifiche.Notify(NotificationSeverity.Success, "Assegnazione aggiornata");
+      _modifica = null;
+      await Carica();
+    }
+  }
+
+  // ---------- annullamento ----------
+  private async Task Annulla(AssegnazioneDto a)
+  {
+    if (await Dialog.Confirm($"Annullare \"{a.CorsoTitolo}\" per {a.DipendenteNome}?", "Conferma",
+          new ConfirmOptions { OkButtonText = "Annulla assegnazione", CancelButtonText = "Indietro" }) != true) return;
+
+    var errore = await Api.Annulla(a.Id);
+    if (errore is null)
+    {
+      Notifiche.Notify(NotificationSeverity.Success, "Assegnazione annullata");
+      await Carica();
+    }
+    else Notifiche.Notify(NotificationSeverity.Error, "Operazione non riuscita", errore);
+  }
+}

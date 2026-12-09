@@ -6,21 +6,79 @@
 <PageTitle>I miei corsi</PageTitle>
 <h1>I miei corsi</h1>
 
-<RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" class="mb-3">
+@* ---------- riepilogo rapido ---------- *@
+<div class="mb-3">
+  <RadzenBadge BadgeStyle="BadgeStyle.Success"
+               Text="@($"Completati: {_tutti.Count(a => a.Stato == StatoAssegnazione.Completato)}")" />
+  <RadzenBadge BadgeStyle="BadgeStyle.Info"
+               Text="@($"Da completare: {_tutti.Count(a => a.Stato == StatoAssegnazione.Assegnato)}")" />
+  <RadzenBadge BadgeStyle="BadgeStyle.Danger"
+               Text="@($"Scaduti: {_tutti.Count(a => a.Stato == StatoAssegnazione.Scaduto)}")" />
+</div>
+
+@* ---------- filtri ---------- *@
+<RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" class="mb-3" AlignItems="AlignItems.End"
+             Wrap="FlexWrap.Wrap">
   <RadzenDropDown @bind-Value="_stato" Data="_stati" AllowClear="true" Placeholder="Stato" Change="Carica" />
   <RadzenDropDown @bind-Value="_categoria" Data="_categorie" AllowClear="true" Placeholder="Categoria"
                   Change="Carica" />
+  <div>
+    <label class="form-label d-block">Scadenza dal</label>
+    <RadzenDatePicker @bind-Value="_scadDa" TValue="DateTime?" DateFormat="dd/MM/yyyy" AllowClear="true"
+                      Change="Carica" />
+  </div>
+  <div>
+    <label class="form-label d-block">Scadenza al</label>
+    <RadzenDatePicker @bind-Value="_scadA" TValue="DateTime?" DateFormat="dd/MM/yyyy" AllowClear="true"
+                      Change="Carica" />
+  </div>
 </RadzenStack>
 
+@* ---------- dettaglio (clic su una riga) ---------- *@
+@if (_dettaglio is not null)
+{
+  <div class="card mb-4" style="max-width: 560px;">
+    <div class="card-body">
+      <h5 class="card-title">@_dettaglio.CorsoTitolo</h5>
+      <dl class="row mb-3">
+        <dt class="col-5">Categoria</dt>
+        <dd class="col-7">@_dettaglio.Categoria</dd>
+        <dt class="col-5">Durata prevista</dt>
+        <dd class="col-7">@_dettaglio.DurataOre ore</dd>
+        <dt class="col-5">Data assegnazione</dt>
+        <dd class="col-7">@_dettaglio.DataAssegnazione.ToString("dd/MM/yyyy")</dd>
+        <dt class="col-5">Scadenza</dt>
+        <dd class="col-7">@_dettaglio.DataScadenza.ToString("dd/MM/yyyy")</dd>
+        <dt class="col-5">Stato</dt>
+        <dd class="col-7">@_dettaglio.Stato</dd>
+        @if (_dettaglio.DataCompletamento is not null)
+        {
+          <dt class="col-5">Completato il</dt>
+          <dd class="col-7">@_dettaglio.DataCompletamento.Value.ToString("dd/MM/yyyy")</dd>
+        }
+      </dl>
+      @if (_dettaglio.Stato is StatoAssegnazione.Assegnato or StatoAssegnazione.Scaduto)
+      {
+        <button class="btn btn-primary me-2" @onclick="() => Completa(_dettaglio)">Segna come completato</button>
+      }
+      <button class="btn btn-outline-secondary" @onclick="() => _dettaglio = null">Chiudi</button>
+    </div>
+  </div>
+}
+
 <RadzenDataGrid Data="_elenco" TItem="AssegnazioneDto" IsLoading="_carica" AllowSorting="true" AllowPaging="true"
-                PageSize="10">
+                PageSize="10" RowSelect="Apri">
   <Columns>
     <RadzenDataGridColumn Property="CorsoTitolo" Title="Corso" />
     <RadzenDataGridColumn Property="Categoria" Title="Categoria" />
     <RadzenDataGridColumn Property="DurataOre" Title="Ore" />
     <RadzenDataGridColumn Property="DataAssegnazione" Title="Assegnato" FormatString="{0:dd/MM/yyyy}" />
     <RadzenDataGridColumn Property="DataScadenza" Title="Scadenza" FormatString="{0:dd/MM/yyyy}" />
-    <RadzenDataGridColumn Property="Stato" Title="Stato" />
+    <RadzenDataGridColumn Property="Stato" Title="Stato">
+      <Template Context="a">
+        <RadzenBadge BadgeStyle="@Stile(a.Stato)" Text="@a.Stato.ToString()" />
+      </Template>
+    </RadzenDataGridColumn>
     <RadzenDataGridColumn Property="DataCompletamento" Title="Completato il" FormatString="{0:dd/MM/yyyy}" />
     <RadzenDataGridColumn Title="" Sortable="false">
       <Template Context="a">
@@ -35,28 +93,55 @@
 
 @code {
   private List<AssegnazioneDto> _elenco = [];
+  private List<AssegnazioneDto> _tutti = []; // senza filtri: serve al riepilogo e alle categorie
   private bool _carica;
   private StatoAssegnazione? _stato;
   private string? _categoria;
+  private DateTime? _scadDa, _scadA;
+  private AssegnazioneDto? _dettaglio;
   private readonly IEnumerable<StatoAssegnazione> _stati = Enum.GetValues<StatoAssegnazione>();
   private List<string> _categorie = [];
 
-  protected override async Task OnInitializedAsync()
+  protected override async Task OnInitializedAsync() => await Ricarica();
+
+  private async Task Ricarica()
   {
+    try
+    {
+      _tutti = await Api.GetAssegnazioni() ?? [];
+      _categorie = _tutti.Select(a => a.Categoria).Distinct().Order().ToList();
+    }
+    catch (HttpRequestException) { /* l'errore lo mostra Carica() */ }
     await Carica();
-    // le categorie si ricavano dai corsi assegnati: il dipendente non può chiamare /api/corsi
-    _categorie = _elenco.Select(a => a.Categoria).Distinct().Order().ToList();
   }
 
   private async Task Carica()
   {
     _carica = true;
-    var q = new List<string>();
-    if (_stato is not null) q.Add($"stato={_stato}");
-    if (_categoria is not null) q.Add($"categoria={Uri.EscapeDataString(_categoria)}");
-    _elenco = await Api.GetAssegnazioni(q.Count > 0 ? "?" + string.Join("&", q) : "") ?? [];
-    _carica = false;
+    try
+    {
+      var q = ApiService.Query(
+        ("stato", _stato), ("categoria", _categoria),
+        ("scadenzaDa", _scadDa is null ? null : DateOnly.FromDateTime(_scadDa.Value)),
+        ("scadenzaA", _scadA is null ? null : DateOnly.FromDateTime(_scadA.Value)));
+      _elenco = await Api.GetAssegnazioni(q) ?? [];
+    }
+    catch (HttpRequestException)
+    {
+      Notifiche.Notify(NotificationSeverity.Error, "Errore", "Impossibile caricare i corsi");
+    }
+    finally { _carica = false; }
   }
+
+  private void Apri(AssegnazioneDto a) => _dettaglio = a;
+
+  private static BadgeStyle Stile(StatoAssegnazione s) => s switch
+  {
+    StatoAssegnazione.Completato => BadgeStyle.Success,
+    StatoAssegnazione.Scaduto => BadgeStyle.Danger,
+    StatoAssegnazione.Annullato => BadgeStyle.Secondary,
+    _ => BadgeStyle.Info
+  };
 
   private async Task Completa(AssegnazioneDto a)
   {
@@ -64,7 +149,8 @@
     if (errore is null)
     {
       Notifiche.Notify(NotificationSeverity.Success, "Corso completato");
-      await Carica();
+      _dettaglio = null;
+      await Ricarica();
     }
     else Notifiche.Notify(NotificationSeverity.Error, "Errore", errore);
   }

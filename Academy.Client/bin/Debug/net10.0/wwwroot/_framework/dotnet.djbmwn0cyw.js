@@ -5,7 +5,7 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
   "mainAssemblyName": "Academy.Client",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-QKS83SHz8j9YI7lsT8hZ8pk2jKlSbw5o5AzjhYURwUk=",
+    "hash": "sha256-08EFrBb5vsJ/ZlVX+Xxc8QyUhakifKeB/Y1ocnsKXe4=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.bjoj0wmylw.js"
@@ -1272,8 +1272,8 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "Academy.Shared.wasm",
-        "name": "Academy.Shared.hgok4c9509.wasm",
-        "hash": "sha256-0bynmKyCIGUVUHStaszfz24RL8PCh1XGQ/illjdIdrI=",
+        "name": "Academy.Shared.4yuddsyqfd.wasm",
+        "hash": "sha256-7JrWq5770u10bxoISiEI3LVMpbYmcXK6fhHpxBsZjiw=",
         "cache": "force-cache"
       },
       {
@@ -1284,22 +1284,22 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "Academy.Client.wasm",
-        "name": "Academy.Client.fvl31cj3x4.wasm",
-        "hash": "sha256-hS16+iwRTs69KhhFVbD8wE9C5+12xfJgJqlYHwK/hC4=",
+        "name": "Academy.Client.r5fjfbkgh6.wasm",
+        "hash": "sha256-f47dKYPK+Owm5U5hMxWE7BMd2AogoBFRkoGsq3wbZ5A=",
         "cache": "force-cache"
       }
     ],
     "pdb": [
       {
         "virtualPath": "Academy.Shared.pdb",
-        "name": "Academy.Shared.fldgc81yce.pdb",
-        "hash": "sha256-0+TbGYwXhho15yhJFAqWU0HZ1wXkvy7XYwOPv+5Bowg=",
+        "name": "Academy.Shared.269kymuouf.pdb",
+        "hash": "sha256-asXDgScmgvxutfBnjjz7qLnH0n21zqb8taXwyrFPsJ4=",
         "cache": "force-cache"
       },
       {
         "virtualPath": "Academy.Client.pdb",
-        "name": "Academy.Client.0llf8fyh67.pdb",
-        "hash": "sha256-/ODDbiKLcKObuOFHGh27MBK9Y8+DxlyzlmXE2F5udo4=",
+        "name": "Academy.Client.56rxjym6do.pdb",
+        "hash": "sha256-zaJWxqde47cJkiYkQl+1AyvVBNEhk/1k+jiDYrr79zc=",
         "cache": "force-cache"
       }
     ],

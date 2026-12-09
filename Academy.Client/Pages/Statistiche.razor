@@ -1,0 +1,123 @@
+@page "/statistiche"
+@attribute [Authorize(Roles = nameof(Ruolo.Referente))]
+@inject ApiService Api
+@inject NotificationService Notifiche
+
+<PageTitle>Statistiche</PageTitle>
+<h1>Statistiche formazione</h1>
+
+@* ---------- filtri ---------- *@
+<RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" class="mb-3" AlignItems="AlignItems.End"
+             Wrap="FlexWrap.Wrap">
+  <div>
+    <label class="form-label d-block">Mese</label>
+    <input type="month" class="form-control" value="@_mese" @onchange="e => _mese = e.Value?.ToString()" />
+  </div>
+  <div>
+    <label class="form-label d-block">Dal</label>
+    <RadzenDatePicker @bind-Value="_da" TValue="DateTime?" DateFormat="dd/MM/yyyy" AllowClear="true"
+                      Disabled="@(!string.IsNullOrEmpty(_mese))" />
+  </div>
+  <div>
+    <label class="form-label d-block">Al</label>
+    <RadzenDatePicker @bind-Value="_a" TValue="DateTime?" DateFormat="dd/MM/yyyy" AllowClear="true"
+                      Disabled="@(!string.IsNullOrEmpty(_mese))" />
+  </div>
+  <div>
+    <label class="form-label d-block">Categoria</label>
+    <RadzenDropDown @bind-Value="_categoria" Data="_categorie" AllowClear="true" Placeholder="Tutte" />
+  </div>
+  <div>
+    <label class="form-label d-block">Dipendente</label>
+    <RadzenDropDown @bind-Value="_dipendenteId" Data="_dipendenti" TextProperty="NomeCompleto" ValueProperty="Id"
+                    AllowClear="true" AllowFiltering="true" Placeholder="Tutti" />
+  </div>
+  <RadzenButton Text="Applica" Icon="search" Click="Carica" />
+  <RadzenButton Text="Azzera" ButtonStyle="ButtonStyle.Light" Click="Azzera" />
+</RadzenStack>
+
+@if (_mese is not null && _mese != "")
+{
+  <p class="text-muted">Il filtro "Mese" ha la precedenza su "Dal/Al".</p>
+}
+
+@* ---------- totali ---------- *@
+@if (_righe.Count > 0)
+{
+  var ass = _righe.Sum(r => r.NumeroAssegnazioni);
+  var com = _righe.Sum(r => r.NumeroCompletamenti);
+  <div class="alert alert-info">
+    <strong>Totale:</strong> @ass assegnati, @com completati
+    (@(ass == 0 ? 0 : Math.Round(com * 100.0 / ass, 2))%)
+  </div>
+}
+
+@* ---------- tabella ---------- *@
+<RadzenDataGrid Data="_righe" TItem="StatisticaDto" IsLoading="_carica" AllowSorting="true" AllowPaging="true"
+                PageSize="12">
+  <Columns>
+    <RadzenDataGridColumn Property="Mese" Title="Mese" />
+    <RadzenDataGridColumn Property="Categoria" Title="Categoria" />
+    <RadzenDataGridColumn Property="NumeroAssegnazioni" Title="Assegnati" />
+    <RadzenDataGridColumn Property="NumeroCompletamenti" Title="Completati" />
+    <RadzenDataGridColumn Property="PercentualeCompletamento" Title="% completamento" Width="260px">
+      <Template Context="r">
+        <RadzenProgressBar Value="@r.PercentualeCompletamento" Max="100" ShowValue="true" Unit="%"
+                           Style="height: 1.4rem;" />
+      </Template>
+    </RadzenDataGridColumn>
+  </Columns>
+</RadzenDataGrid>
+
+@code {
+  private List<StatisticaDto> _righe = [];
+  private List<string> _categorie = [];
+  private List<DipendenteDto> _dipendenti = [];
+
+  private string? _mese; // formato yyyy-MM (input type="month")
+  private DateTime? _da, _a;
+  private string? _categoria;
+  private int? _dipendenteId;
+  private bool _carica;
+
+  protected override async Task OnInitializedAsync()
+  {
+    try
+    {
+      _dipendenti = await Api.GetDipendenti() ?? [];
+      var corsi = await Api.GetCorsi() ?? [];
+      _categorie = corsi.Select(c => c.Categoria).Distinct().Order().ToList();
+    }
+    catch (HttpRequestException)
+    {
+      Notifiche.Notify(NotificationSeverity.Error, "Errore", "Impossibile caricare i filtri");
+    }
+    await Carica();
+  }
+
+  private async Task Carica()
+  {
+    _carica = true;
+    try
+    {
+      var q = ApiService.Query(
+        ("mese", _mese),
+        ("da", _da is null ? null : DateOnly.FromDateTime(_da.Value)),
+        ("a", _a is null ? null : DateOnly.FromDateTime(_a.Value)),
+        ("categoria", _categoria),
+        ("dipendenteId", _dipendenteId));
+      _righe = await Api.GetStatistiche(q) ?? [];
+    }
+    catch (HttpRequestException)
+    {
+      Notifiche.Notify(NotificationSeverity.Error, "Errore", "Impossibile caricare le statistiche");
+    }
+    finally { _carica = false; }
+  }
+
+  private async Task Azzera()
+  {
+    _mese = null; _da = null; _a = null; _categoria = null; _dipendenteId = null;
+    await Carica();
+  }
+}

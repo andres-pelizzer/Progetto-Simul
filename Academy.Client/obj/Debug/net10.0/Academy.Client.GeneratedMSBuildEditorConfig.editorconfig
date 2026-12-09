@@ -18,37 +18,45 @@ build_property.EntryPointFilePath =
 build_property._SupportedPlatformList = browser
 build_property.RootNamespace = Academy.Client
 build_property.RootNamespace = Academy.Client
-build_property.ProjectDir = C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Client\
+build_property.ProjectDir = C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Client\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = false
 build_property.RazorLangVersion = 10.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Client
+build_property.MSBuildProjectDirectory = C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Client
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/Users/salat/OneDrive/Desktop/Simulazione Esame/Academy.Client/App.razor]
+[C:/Users/andres.pelizzer_alli/Desktop/Progetto-Simul/Academy.Client/App.razor]
 build_metadata.AdditionalFiles.TargetPath = QXBwLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/salat/OneDrive/Desktop/Simulazione Esame/Academy.Client/Pages/Home.razor]
+[C:/Users/andres.pelizzer_alli/Desktop/Progetto-Simul/Academy.Client/Components/RedirectToLogin.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xSZWRpcmVjdFRvTG9naW4ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/andres.pelizzer_alli/Desktop/Progetto-Simul/Academy.Client/Pages/Dashboard.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGFzaGJvYXJkLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/andres.pelizzer_alli/Desktop/Progetto-Simul/Academy.Client/Pages/Home.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSG9tZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/salat/OneDrive/Desktop/Simulazione Esame/Academy.Client/Pages/NotFound.razor]
+[C:/Users/andres.pelizzer_alli/Desktop/Progetto-Simul/Academy.Client/Pages/NotFound.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTm90Rm91bmQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/salat/OneDrive/Desktop/Simulazione Esame/Academy.Client/_Imports.razor]
+[C:/Users/andres.pelizzer_alli/Desktop/Progetto-Simul/Academy.Client/_Imports.razor]
 build_metadata.AdditionalFiles.TargetPath = X0ltcG9ydHMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/salat/OneDrive/Desktop/Simulazione Esame/Academy.Client/Layout/MainLayout.razor]
+[C:/Users/andres.pelizzer_alli/Desktop/Progetto-Simul/Academy.Client/Layout/MainLayout.razor]
 build_metadata.AdditionalFiles.TargetPath = TGF5b3V0XE1haW5MYXlvdXQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = b-dnype6cvxa
 
-[C:/Users/salat/OneDrive/Desktop/Simulazione Esame/Academy.Client/Layout/NavMenu.razor]
+[C:/Users/andres.pelizzer_alli/Desktop/Progetto-Simul/Academy.Client/Layout/NavMenu.razor]
 build_metadata.AdditionalFiles.TargetPath = TGF5b3V0XE5hdk1lbnUucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = b-sxalh3e5ku

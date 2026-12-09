@@ -1,0 +1,19 @@
+@page "/dashboard"
+@attribute [Authorize]
+@inject AcademyAuthStateProvider Auth
+
+<PageTitle>Dashboard</PageTitle>
+
+<h1>Ciao, @Auth.Sessione?.NomeCompleto</h1>
+
+<AuthorizeView Roles="@nameof(Ruolo.Dipendente)">
+  <p>Qui trovi i corsi che ti sono stati assegnati.</p>
+  <a class="btn btn-primary" href="miei-corsi">I miei corsi</a>
+</AuthorizeView>
+
+<AuthorizeView Roles="@nameof(Ruolo.Referente)">
+  <p>Gestisci catalogo, assegnazioni e statistiche della formazione.</p>
+  <a class="btn btn-primary me-2" href="corsi">Catalogo corsi</a>
+  <a class="btn btn-primary me-2" href="assegnazioni">Assegnazioni</a>
+  <a class="btn btn-primary" href="statistiche">Statistiche</a>
+</AuthorizeView>

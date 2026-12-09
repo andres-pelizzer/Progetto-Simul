@@ -1,7 +1,54 @@
 ﻿@page "/"
+@inject AcademyAuthStateProvider Auth
+@inject NavigationManager Nav
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Login</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="mx-auto mt-5" style="max-width: 400px;">
+  <h1 class="mb-4">Academy aziendale</h1>
 
-Welcome to your new app.
+  <EditForm Model="_model" OnValidSubmit="Accedi">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+      <label class="form-label">Email</label>
+      <InputText class="form-control" @bind-Value="_model.Email" />
+      <ValidationMessage For="() => _model.Email" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Password</label>
+      <InputText type="password" class="form-control" @bind-Value="_model.Password" />
+      <ValidationMessage For="() => _model.Password" />
+    </div>
+
+    @if (_errore is not null)
+    {
+      <div class="alert alert-danger">@_errore</div>
+    }
+
+    <button class="btn btn-primary w-100" disabled="@_inCorso">
+      @(_inCorso ? "Accesso in corso..." : "Accedi")
+    </button>
+  </EditForm>
+</div>
+
+@code {
+  private readonly LoginRequest _model = new();
+  private string? _errore;
+  private bool _inCorso;
+
+  protected override async Task OnInitializedAsync()
+  {
+    // già loggato (es. refresh della pagina): vai direttamente alla dashboard
+    var stato = await Auth.GetAuthenticationStateAsync();
+    if (stato.User.Identity?.IsAuthenticated == true) Nav.NavigateTo("dashboard");
+  }
+
+  private async Task Accedi()
+  {
+    _inCorso = true;
+    _errore = await Auth.LoginAsync(_model);
+    _inCorso = false;
+    if (_errore is null) Nav.NavigateTo("dashboard");
+  }
+}

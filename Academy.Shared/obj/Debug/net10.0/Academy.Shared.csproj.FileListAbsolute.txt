@@ -1,11 +1,12 @@
-C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Shared\bin\Debug\net10.0\Academy.Shared.deps.json
-C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Shared\bin\Debug\net10.0\Academy.Shared.dll
-C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Shared\bin\Debug\net10.0\Academy.Shared.pdb
-C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Shared\obj\Debug\net10.0\Academy.Shared.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Shared\obj\Debug\net10.0\Academy.Shared.AssemblyInfoInputs.cache
-C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Shared\obj\Debug\net10.0\Academy.Shared.AssemblyInfo.cs
-C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Shared\obj\Debug\net10.0\Academy.Shared.csproj.CoreCompileInputs.cache
-C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Shared\obj\Debug\net10.0\Academy.Shared.dll
-C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Shared\obj\Debug\net10.0\refint\Academy.Shared.dll
-C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Shared\obj\Debug\net10.0\Academy.Shared.pdb
-C:\Users\salat\OneDrive\Desktop\Simulazione Esame\Academy.Shared\obj\Debug\net10.0\ref\Academy.Shared.dll
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\bin\Debug\net10.0\Academy.Shared.deps.json
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\bin\Debug\net10.0\Academy.Shared.dll
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\bin\Debug\net10.0\Academy.Shared.pdb
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\obj\Debug\net10.0\Academy.Shared.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\obj\Debug\net10.0\Academy.Shared.AssemblyInfoInputs.cache
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\obj\Debug\net10.0\Academy.Shared.AssemblyInfo.cs
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\obj\Debug\net10.0\Academy.Shared.csproj.CoreCompileInputs.cache
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\obj\Debug\net10.0\Academy.Shared.sourcelink.json
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\obj\Debug\net10.0\Academy.Shared.dll
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\obj\Debug\net10.0\refint\Academy.Shared.dll
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\obj\Debug\net10.0\Academy.Shared.pdb
+C:\Users\andres.pelizzer_alli\Desktop\Progetto-Simul\Academy.Shared\obj\Debug\net10.0\ref\Academy.Shared.dll

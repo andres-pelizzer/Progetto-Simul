@@ -1,16 +1,37 @@
 ﻿@inherits LayoutComponentBase
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+@inject AcademyAuthStateProvider Auth
+@inject NavigationManager Nav
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+<AuthorizeView>
+    <Authorized>
+        <div class="page">
+            <div class="sidebar">
+                <NavMenu />
+            </div>
+
+            <main>
+                <div class="top-row px-4">
+                    <span class="me-3">@context.User.Identity?.Name (@Auth.Sessione?.Ruolo)</span>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="Esci">Esci</button>
+                </div>
+
+                <article class="content px-4">
+                    @Body
+                </article>
+            </main>
         </div>
-
-        <article class="content px-4">
+    </Authorized>
+    <NotAuthorized>
+        <main class="p-4">
             @Body
-        </article>
-    </main>
-</div>
+        </main>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private async Task Esci()
+    {
+        await Auth.LogoutAsync();
+        Nav.NavigateTo("/");
+    }
+}

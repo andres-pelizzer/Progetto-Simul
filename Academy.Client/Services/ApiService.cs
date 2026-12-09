@@ -48,6 +48,9 @@ public class ApiService(HttpClient http)
   public Task<List<StatisticaDto>?> GetStatistiche(string query = "") =>
     http.GetFromJsonAsync<List<StatisticaDto>>($"api/statistiche/academy{query}");
 
+  public async Task<string?> RegistraUtente(RegisterRequest r) =>
+await Esito(await http.PostAsJsonAsync("api/utenti/register", r));
+
   // ---------- utilità ----------
   // costruisce "?a=1&b=2" saltando i valori vuoti; le date vanno in formato yyyy-MM-dd
   public static string Query(params (string Chiave, object? Valore)[] p)

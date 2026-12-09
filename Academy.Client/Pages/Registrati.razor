@@ -1,12 +1,12 @@
 @page "/registrati"
-@inject AcademyAuthStateProvider Auth
-@inject NavigationManager Nav
+@attribute [Authorize(Roles = nameof(Ruolo.Referente))]
+@inject ApiService Api
+@inject NotificationService Notifiche
 
-<PageTitle>Registrazione</PageTitle>
+<PageTitle>Nuovo utente</PageTitle>
+<h1>Nuovo utente</h1>
 
-<div class="mx-auto mt-5" style="max-width: 420px;">
-  <h1 class="mb-4">Crea il tuo account</h1>
-
+<div style="max-width: 420px;">
   <EditForm Model="_model" OnValidSubmit="Registra">
     <DataAnnotationsValidator />
 
@@ -28,6 +28,13 @@
       <ValidationMessage For="() => _model.Email" />
     </div>
     <div class="mb-3">
+      <label class="form-label">Ruolo</label>
+      <InputSelect class="form-select" @bind-Value="_model.Ruolo">
+        <option value="@Ruolo.Dipendente">Dipendente</option>
+        <option value="@Ruolo.Referente">Referente Academy</option>
+      </InputSelect>
+    </div>
+    <div class="mb-3">
       <label class="form-label">Password</label>
       <InputText type="password" class="form-control" @bind-Value="_model.Password" />
       <ValidationMessage For="() => _model.Password" />
@@ -43,29 +50,37 @@
     }
 
     <button class="btn btn-primary w-100" disabled="@_inCorso">
-      @(_inCorso ? "Registrazione in corso..." : "Registrati")
+      @(_inCorso ? "Salvataggio..." : "Crea utente")
     </button>
   </EditForm>
-
-  <p class="mt-3 text-center">Hai già un account? <a href="">Accedi</a></p>
 </div>
 
 @code {
-  private readonly RegisterRequest _model = new();
+  private RegisterRequest _model = Nuovo(); // non più readonly: lo rimpiazziamo dopo il successo
   private string _conferma = "";
   private string? _errore;
   private bool _inCorso;
 
+  private static RegisterRequest Nuovo() => new() { Ruolo = Ruolo.Dipendente };
+
   private async Task Registra()
   {
+    _errore = null;
     if (_model.Password != _conferma)
     {
       _errore = "Le password non coincidono";
       return;
     }
+
     _inCorso = true;
-    _errore = await Auth.RegisterAsync(_model);
+    _errore = await Api.RegistraUtente(_model);
     _inCorso = false;
-    if (_errore is null) Nav.NavigateTo("dashboard");
+
+    if (_errore is null)
+    {
+      Notifiche.Notify(NotificationSeverity.Success, "Utente creato", _model.Email);
+      _model = Nuovo(); // form pulito, pronto per il prossimo
+      _conferma = "";
+    }
   }
 }

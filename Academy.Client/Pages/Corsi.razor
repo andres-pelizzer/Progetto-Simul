@@ -1,0 +1,227 @@
+@page "/corsi"
+@attribute [Authorize(Roles = nameof(Ruolo.Referente))]
+@inject ApiService Api
+@inject NotificationService Notifiche
+@inject DialogService Dialog
+
+<PageTitle>Catalogo corsi</PageTitle>
+<h1>Catalogo corsi</h1>
+
+@* ---------- barra filtri + pulsante nuovo ---------- *@
+<RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" class="mb-3" AlignItems="AlignItems.Center">
+  <RadzenDropDown @bind-Value="_categoria" Data="_categorie" AllowClear="true" Placeholder="Categoria"
+                  Change="Carica" />
+  <RadzenDropDown @bind-Value="_stato" Data="_stati" AllowClear="true" Placeholder="Stato" Change="Carica" />
+  <RadzenButton Text="Nuovo corso" Icon="add" Click="Nuovo" />
+</RadzenStack>
+
+@* ---------- form creazione/modifica (visibile solo se _model non è null) ---------- *@
+@if (_model is not null)
+{
+  <div class="card mb-4" style="max-width: 560px;">
+    <div class="card-body">
+      <h5 class="card-title">@(_idModifica is null ? "Nuovo corso" : "Modifica corso")</h5>
+
+      <EditForm Model="_model" OnValidSubmit="Salva">
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+          <label class="form-label">Titolo</label>
+          <InputText class="form-control" @bind-Value="_model.Titolo" />
+          <ValidationMessage For="() => _model.Titolo" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Descrizione</label>
+          <InputTextArea class="form-control" rows="2" @bind-Value="_model.Descrizione" />
+        </div>
+        <div class="row">
+          <div class="col mb-3">
+            <label class="form-label">Categoria</label>
+            @* datalist: suggerisce le categorie esistenti ma permette di scriverne una nuova *@
+            <InputText class="form-control" list="categorie-esistenti" @bind-Value="_model.Categoria" />
+            <datalist id="categorie-esistenti">
+              @foreach (var c in _categorie)
+              {
+                <option value="@c"></option>
+              }
+            </datalist>
+            <ValidationMessage For="() => _model.Categoria" />
+          </div>
+          <div class="col mb-3">
+            <label class="form-label">Durata (ore)</label>
+            <InputNumber class="form-control" step="0.5" @bind-Value="_model.DurataOre" />
+            <ValidationMessage For="() => _model.DurataOre" />
+          </div>
+        </div>
+        <div class="form-check mb-2">
+          <InputCheckbox class="form-check-input" id="obbl" @bind-Value="_model.Obbligatorio" />
+          <label class="form-check-label" for="obbl">Corso obbligatorio</label>
+        </div>
+        <div class="form-check mb-3">
+          <InputCheckbox class="form-check-input" id="attivo" @bind-Value="_model.Attivo" />
+          <label class="form-check-label" for="attivo">Attivo (assegnabile ai dipendenti)</label>
+        </div>
+
+        @if (_errore is not null)
+        {
+          <div class="alert alert-danger">@_errore</div>
+        }
+
+        <button class="btn btn-primary me-2" disabled="@_inCorso">
+          @(_inCorso ? "Salvataggio..." : "Salva")
+        </button>
+        <button type="button" class="btn btn-outline-secondary" @onclick="Annulla">Annulla</button>
+      </EditForm>
+    </div>
+  </div>
+}
+
+@* ---------- griglia ---------- *@
+<RadzenDataGrid Data="_elenco" TItem="CorsoDto" IsLoading="_carica" AllowSorting="true" AllowPaging="true"
+                PageSize="10">
+  <Columns>
+    <RadzenDataGridColumn Property="Titolo" Title="Titolo" />
+    <RadzenDataGridColumn Property="Descrizione" Title="Descrizione" />
+    <RadzenDataGridColumn Property="Categoria" Title="Categoria" />
+    <RadzenDataGridColumn Property="DurataOre" Title="Ore" />
+    <RadzenDataGridColumn Property="Obbligatorio" Title="Obbligatorio">
+      <Template Context="c">@(c.Obbligatorio ? "Sì" : "No")</Template>
+    </RadzenDataGridColumn>
+    <RadzenDataGridColumn Property="Attivo" Title="Stato">
+      <Template Context="c">
+        <RadzenBadge BadgeStyle="@(c.Attivo ? BadgeStyle.Success : BadgeStyle.Secondary)"
+                     Text="@(c.Attivo ? "Attivo" : "Non attivo")" />
+      </Template>
+    </RadzenDataGridColumn>
+    <RadzenDataGridColumn Title="" Sortable="false" Width="280px">
+      <Template Context="c">
+        <RadzenButton Text="Modifica" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light"
+                      Click="() => Modifica(c)" />
+        @if (c.Attivo)
+        {
+          <RadzenButton Text="Disattiva" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Warning"
+                        Click="() => Disattiva(c)" />
+        }
+        <RadzenButton Text="Elimina" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Danger"
+                      Click="() => Elimina(c)" />
+      </Template>
+    </RadzenDataGridColumn>
+  </Columns>
+</RadzenDataGrid>
+
+@code {
+  private List<CorsoDto> _elenco = [];
+  private List<string> _categorie = [];
+  private readonly string[] _stati = ["Attivi", "Non attivi"];
+  private string? _categoria;
+  private string? _stato;
+  private bool _carica;
+
+  // form: _model è null quando il form è chiuso; _idModifica è null in creazione
+  private CorsoRequest? _model;
+  private int? _idModifica;
+  private string? _errore;
+  private bool _inCorso;
+
+  protected override async Task OnInitializedAsync() => await Ricarica();
+
+  // ricarica le categorie (senza filtri) e poi la griglia filtrata
+  private async Task Ricarica()
+  {
+    try
+    {
+      var tutti = await Api.GetCorsi() ?? [];
+      _categorie = tutti.Select(c => c.Categoria).Distinct().Order().ToList();
+    }
+    catch (HttpRequestException) { /* l'errore lo mostra Carica() */ }
+    await Carica();
+  }
+
+  private async Task Carica()
+  {
+    _carica = true;
+    try
+    {
+      bool? attivo = _stato switch { "Attivi" => true, "Non attivi" => false, _ => null };
+      var query = ApiService.Query(("categoria", _categoria), ("attivo", attivo?.ToString().ToLower()));
+      _elenco = await Api.GetCorsi(query) ?? [];
+    }
+    catch (HttpRequestException)
+    {
+      Notifiche.Notify(NotificationSeverity.Error, "Errore", "Impossibile caricare i corsi");
+    }
+    finally { _carica = false; }
+  }
+
+  // ---------- form ----------
+  private void Nuovo()
+  {
+    _idModifica = null;
+    _model = new CorsoRequest();
+    _errore = null;
+  }
+
+  private void Modifica(CorsoDto c)
+  {
+    _idModifica = c.Id;
+    // copia dal DTO al request: non si modifica la riga della griglia finché non si salva
+    _model = new CorsoRequest
+    {
+      Titolo = c.Titolo,
+      Descrizione = c.Descrizione,
+      Categoria = c.Categoria,
+      DurataOre = c.DurataOre,
+      Obbligatorio = c.Obbligatorio,
+      Attivo = c.Attivo
+    };
+    _errore = null;
+  }
+
+  private void Annulla() => _model = null;
+
+  private async Task Salva()
+  {
+    _inCorso = true;
+    _errore = _idModifica is null
+      ? await Api.CreaCorso(_model!)
+      : await Api.ModificaCorso(_idModifica.Value, _model!);
+    _inCorso = false;
+
+    if (_errore is null)
+    {
+      Notifiche.Notify(NotificationSeverity.Success, _idModifica is null ? "Corso creato" : "Corso aggiornato");
+      _model = null;
+      await Ricarica();
+    }
+  }
+
+  // ---------- azioni sulla riga ----------
+  private async Task Disattiva(CorsoDto c)
+  {
+    if (await Dialog.Confirm($"Disattivare \"{c.Titolo}\"? Non sarà più assegnabile.", "Conferma",
+          new ConfirmOptions { OkButtonText = "Disattiva", CancelButtonText = "Annulla" }) != true) return;
+
+    var errore = await Api.DisattivaCorso(c.Id);
+    await Esito(errore, "Corso disattivato");
+  }
+
+  private async Task Elimina(CorsoDto c)
+  {
+    if (await Dialog.Confirm($"Eliminare definitivamente \"{c.Titolo}\"?", "Conferma",
+          new ConfirmOptions { OkButtonText = "Elimina", CancelButtonText = "Annulla" }) != true) return;
+
+    // se ha assegnazioni il backend risponde 409 con il messaggio: lo mostriamo così com'è
+    var errore = await Api.EliminaCorso(c.Id);
+    await Esito(errore, "Corso eliminato");
+  }
+
+  private async Task Esito(string? errore, string ok)
+  {
+    if (errore is null)
+    {
+      Notifiche.Notify(NotificationSeverity.Success, ok);
+      await Ricarica();
+    }
+    else Notifiche.Notify(NotificationSeverity.Error, "Operazione non riuscita", errore);
+  }
+}

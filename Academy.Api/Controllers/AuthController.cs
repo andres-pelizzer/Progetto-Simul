@@ -35,7 +35,6 @@ public class AuthController(AcademyDbContext db, IConfiguration config) : Contro
   }
 
   [Authorize(Roles = nameof(Ruolo.Referente))]
-  [AllowAnonymous]
   [HttpPost("register")]
   public async Task<IActionResult> Register(RegisterRequest req)
   {
@@ -44,9 +43,7 @@ public class AuthController(AcademyDbContext db, IConfiguration config) : Contro
       return Conflict(new { messaggio = "Email già registrata" });
 
 
-    var ruolo = User.IsInRole(nameof(Ruolo.Referente))
-      ? req.Ruolo ?? Ruolo.Dipendente
-      : Ruolo.Dipendente;
+    var ruolo = req.Ruolo ?? Ruolo.Dipendente; // il Referente può scegliere, default Dipendente
 
     var utente = new Utente
     {

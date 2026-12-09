@@ -70,20 +70,6 @@ public class AcademyAuthStateProvider(HttpClient http, IJSRuntime js) : Authenti
       r is null ? null : new AuthenticationHeaderValue("Bearer", r.Token);
   }
 
-  public async Task<string?> RegisterAsync(RegisterRequest req)
-  {
-    try
-    {
-      var resp = await http.PostAsJsonAsync("api/utenti/register", req);
-      if (resp.StatusCode == System.Net.HttpStatusCode.Conflict) return "Email già registrata";
-      if (!resp.IsSuccessStatusCode) return "Dati non validi";
-      return await LoginAsync(new LoginRequest { Email = req.Email, Password = req.Password });
-    }
-    catch (HttpRequestException)
-    {
-      return "Server non raggiungibile. L'API è avviata?";
-    }
-  }
   private AuthenticationState Stato()
   {
     // authenticationType valorizzato ("jwt") = IsAuthenticated true; senza, l'identità è anonima
